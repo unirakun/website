@@ -6,9 +6,12 @@
 // - unirakun.{svg,png,webp}: the "uni rakun" wordmark with its raccoon, in ink;
 // - unirakun-white.{svg,png,webp}: the same in white;
 // - unirakun-google-workspace.png: the wordmark at Google Workspace's logo
-//   limits (PNG, at most 320x132 and 30 kB).
+//   limits (PNG, at most 320x132 and 30 kB);
+// - team/<member>.{png,webp}: each member's profile picture, with a raccoon
+//   badge at the bottom right.
 // The head comes from public/favicon.svg, the wordmark from the hero of
-// dist/index.html. Run after a build and scripts/favicon.mjs:
+// dist/index.html, the photos from src/images/. Run after a build and
+// scripts/favicon.mjs:
 // node scripts/brand.mjs
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import sharp from "sharp"
@@ -125,6 +128,61 @@ if (workspace.length > 30 * 1024)
   throw new Error("brand: the Google Workspace logo is over 30 kB")
 files["unirakun-google-workspace.png"] = workspace
 
+// The team's profile pictures: each cut-out photo on the background of the
+// site's team cards, with the raccoon in a round badge at the bottom right,
+// like a status badge. Google and most apps crop profile pictures
+// to a circle, so the badge sits just inside it, notched out of the photo,
+// and hugs the raccoon to stay small.
+const RAISED = "#e6e3dc"
+const SURFACE = "#faf9f6"
+const PHOTO = 512
+const BADGE = 0.12 * PHOTO
+const NOTCH = 0.018 * PHOTO
+const OUTLINE = 0.006 * PHOTO
+// Which corner: x 1 is right, y -1 is top and 1 bottom.
+const CORNER = { x: 1, y: 1 }
+const reach = (PHOTO / 2 - BADGE - NOTCH - 2) / Math.SQRT2
+const centre = {
+  x: PHOTO / 2 + CORNER.x * reach,
+  y: PHOTO / 2 + CORNER.y * reach,
+}
+const badgeHead = { w: 0.195 * PHOTO, h: (0.195 * PHOTO * 503) / 602 }
+const badge = Buffer.from(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${PHOTO}" height="${PHOTO}">` +
+    `<circle cx="${centre.x}" cy="${centre.y}" r="${BADGE + NOTCH}" fill="${RAISED}"/>` +
+    `<circle cx="${centre.x}" cy="${centre.y}" r="${BADGE - OUTLINE / 2}" fill="${SURFACE}" stroke="${INK}" stroke-width="${OUTLINE}"/>` +
+    `<svg x="${centre.x - badgeHead.w / 2}" y="${centre.y - badgeHead.h / 2 + 0.03 * BADGE}" width="${badgeHead.w}" height="${badgeHead.h}" viewBox="763 39 602 503" fill="${INK}">${headBody.replaceAll("currentColor", INK)}</svg>` +
+    `</svg>`
+)
+for (const member of ["guillaume-crespel", "fabien-juif"]) {
+  // The photo a little smaller than the frame, standing on its bottom edge,
+  // to leave room above the hair once cropped to a circle.
+  const size = Math.round(PHOTO * 0.9)
+  const photo = await sharp(
+    new URL(`../src/images/${member}.png`, import.meta.url).pathname
+  )
+    .resize(size, size)
+    .png()
+    .toBuffer()
+  const picture = await sharp({
+    create: { width: PHOTO, height: PHOTO, channels: 3, background: RAISED },
+  })
+    .composite([
+      { input: photo, left: Math.round((PHOTO - size) / 2), top: PHOTO - size },
+      { input: badge },
+    ])
+    .png()
+    .toBuffer()
+  files[`team/${member}.png`] = await sharp(picture)
+    .removeAlpha()
+    .png({ compressionLevel: 9 })
+    .toBuffer()
+  files[`team/${member}.webp`] = await sharp(picture)
+    .webp({ quality: 90 })
+    .toBuffer()
+}
+
+await mkdir(new URL("team/", out), { recursive: true })
 for (const [name, data] of Object.entries(files)) await write(name, data)
 for (const [name, data] of Object.entries(files))
   console.log(`brand: ${name} ${(data.length / 1024).toFixed(1)} kB`)

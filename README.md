@@ -41,16 +41,18 @@ Pushing to `master` builds the site and publishes it to GitHub Pages (`.github/w
 
 **🦝 Logos**
 
-Public URLs, to use anywhere (Google Workspace, email signatures, slides…). The PNG and WebP have transparent backgrounds, except the avatar.
+Public URLs, to use anywhere (Google Workspace, email signatures, slides…). The PNG and WebP have transparent backgrounds, except the avatar and the team pictures.
 
-| File                                                                                       | Content                                                              |
-| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| [`raccoon.svg`](https://unirakun.fr/brand/raccoon.svg) · `.png` · `.webp`                  | The raccoon head, in ink (1024 px wide)                              |
-| [`raccoon-white.svg`](https://unirakun.fr/brand/raccoon-white.svg) · `.png` · `.webp`      | The raccoon head, in white for dark backgrounds                      |
-| [`raccoon-avatar.png`](https://unirakun.fr/brand/raccoon-avatar.png) · `.webp`             | The head on a paper square (1024 px), for profile pictures           |
-| [`unirakun.svg`](https://unirakun.fr/brand/unirakun.svg) · `.png` · `.webp`                | The "uni rakun" wordmark with its raccoon, in ink (1200 px wide)     |
-| [`unirakun-white.svg`](https://unirakun.fr/brand/unirakun-white.svg) · `.png` · `.webp`    | The wordmark, in white for dark backgrounds                          |
-| [`unirakun-google-workspace.png`](https://unirakun.fr/brand/unirakun-google-workspace.png) | The wordmark at Google Workspace's logo limits (PNG, 320×132, 30 kB) |
+| File                                                                                           | Content                                                                                                                  |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| [`raccoon.svg`](https://unirakun.fr/brand/raccoon.svg) · `.png` · `.webp`                      | The raccoon head, in ink (1024 px wide)                                                                                  |
+| [`raccoon-white.svg`](https://unirakun.fr/brand/raccoon-white.svg) · `.png` · `.webp`          | The raccoon head, in white for dark backgrounds                                                                          |
+| [`raccoon-avatar.png`](https://unirakun.fr/brand/raccoon-avatar.png) · `.webp`                 | The head on a paper square (1024 px), for profile pictures                                                               |
+| [`unirakun.svg`](https://unirakun.fr/brand/unirakun.svg) · `.png` · `.webp`                    | The "uni rakun" wordmark with its raccoon, in ink (1200 px wide)                                                         |
+| [`unirakun-white.svg`](https://unirakun.fr/brand/unirakun-white.svg) · `.png` · `.webp`        | The wordmark, in white for dark backgrounds                                                                              |
+| [`unirakun-google-workspace.png`](https://unirakun.fr/brand/unirakun-google-workspace.png)     | The wordmark at Google Workspace's logo limits (PNG, 320×132, 30 kB)                                                     |
+| [`team/guillaume-crespel.png`](https://unirakun.fr/brand/team/guillaume-crespel.png) · `.webp` | Guillaume's profile picture (512 px), with a raccoon badge at the bottom right that stays whole when cropped to a circle |
+| [`team/fabien-juif.png`](https://unirakun.fr/brand/team/fabien-juif.png) · `.webp`             | Fabien's profile picture, with the same badge                                                                            |
 
 # About uni rakun ![unirakun](https://avatars3.githubusercontent.com/u/26111459?s=50&v=4)
 
