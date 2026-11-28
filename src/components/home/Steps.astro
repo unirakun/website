@@ -1,10 +1,9 @@
 ---
 // "How we work with you": four sketches, drawn at build time with rough.js so
 // they look hand-drawn like the raccoon (doubled wobbly strokes, pencil
-// hatching, a sketched frame) and ship as plain SVG paths, no script.
-// On wide screens the section pins while you scroll: a blue pen line runs
-// across it and each step lights up and draws itself in turn. Elsewhere each
-// sketch simply draws itself as it comes into view.
+// hatching, a sketched frame) and ship as plain SVG paths.
+// The section plays once, when it comes into view: a blue pen line runs
+// across it and each step lights up and draws itself in turn.
 import rough from "roughjs"
 import KeyText from "../KeyText.astro"
 import Doodle from "../Doodle.astro"
@@ -138,58 +137,56 @@ const line = draw(
 ---
 
 <section class="how" id="methode">
-  <div class="track">
-    <div class="wrap stage">
-      <KeyText class="section-title" text={t.howTitle} />
-      <p class="section-lead">{t.howLead}</p>
+  <div class="wrap stage">
+    <KeyText class="section-title" text={t.howTitle} />
+    <p class="section-lead">{t.howLead}</p>
 
-      <svg
-        class="line"
-        viewBox="0 0 1000 32"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        {line.map((p) => (
-          <path class="line-base" d={p.d} />
-        ))}
-        {line.map((p) => (
-          <path class="line-pen" pathLength="1" d={p.d} />
-        ))}
-      </svg>
+    <svg
+      class="line"
+      viewBox="0 0 1000 32"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      {line.map((p) => (
+        <path class="line-base" d={p.d} />
+      ))}
+      {line.map((p) => (
+        <path class="line-pen" pathLength="1" d={p.d} />
+      ))}
+    </svg>
 
-      <ol class="steps">
-        {sketches.map((parts, i) => (
-          <li class="step">
-            <svg class="doodle" viewBox="0 0 220 170" aria-hidden="true">
-              {frames[i].map((p) => (
-                <path class="stroke frame" pathLength="1" d={p.d} />
-              ))}
-              <g transform="translate(10 10)">
-                {parts.map((p) =>
-                  p.kind === "stroke" ? (
-                    <path
-                      class:list={["stroke", p.role]}
-                      pathLength="1"
-                      d={p.d}
-                    />
-                  ) : (
-                    <path class={p.kind} d={p.d} />
-                  )
-                )}
-              </g>
-            </svg>
-            <h3>
-              <span class="num">
-                <Doodle name="ring" seed={i + 71} size={32} />
-                <span>{i + 1}</span>
-              </span>
-              {t.steps[i].title}
-            </h3>
-            <p>{t.steps[i].body}</p>
-          </li>
-        ))}
-      </ol>
-    </div>
+    <ol class="steps">
+      {sketches.map((parts, i) => (
+        <li class="step" style={`--i: ${i}`}>
+          <svg class="doodle" viewBox="0 0 220 170" aria-hidden="true">
+            {frames[i].map((p) => (
+              <path class="stroke frame" pathLength="1" d={p.d} />
+            ))}
+            <g transform="translate(10 10)">
+              {parts.map((p) =>
+                p.kind === "stroke" ? (
+                  <path
+                    class:list={["stroke", p.role]}
+                    pathLength="1"
+                    d={p.d}
+                  />
+                ) : (
+                  <path class={p.kind} d={p.d} />
+                )
+              )}
+            </g>
+          </svg>
+          <h3>
+            <span class="num">
+              <Doodle name="ring" seed={i + 71} size={32} />
+              <span>{i + 1}</span>
+            </span>
+            {t.steps[i].title}
+          </h3>
+          <p>{t.steps[i].body}</p>
+        </li>
+      ))}
+    </ol>
   </div>
 </section>
 
@@ -291,152 +288,51 @@ const line = draw(
     color: var(--text-2);
   }
 
-  /* Each sketch draws itself as it comes into view. One timeline per sketch
-     (on its <svg>) so all its strokes draw together. The timelines ignore
-     the page's scroll-padding (room for the sticky header), which would
-     otherwise shift them.
-     The animations are written in longhands, never with the `animation`
-     shorthand: the production minifier folds animation-timeline into the
-     shorthand, which browsers reject, dropping the whole animation (dev is
-     not minified, so it only breaks once deployed). scripts/check-css.mjs
-     fails the build if that happens again. */
-  @supports (view-timeline-name: --sketch) {
-    @media (prefers-reduced-motion: no-preference) {
-      .doodle {
-        view-timeline: --sketch block;
-        view-timeline-inset: 0;
-      }
-      .line {
-        view-timeline: --rule block;
-        view-timeline-inset: 0;
-      }
-      .doodle .stroke {
-        stroke-dasharray: 1;
-        animation-name: draw;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: --sketch;
-        animation-range: entry 20% cover 50%;
-      }
-      .doodle .hatch,
-      .doodle .dot {
-        animation-name: appear;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: --sketch;
-        animation-range: cover 38% cover 54%;
-      }
-      .line-pen {
-        stroke-dasharray: 1;
-        animation-name: draw;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: --rule;
-        animation-range: entry 0% cover 50%;
-      }
-    }
+  /* The section plays once, when its steps are well in view (the script
+     below adds .is-drawn): the pen line runs across and each step lights up
+     and draws itself in turn, one --slot after the other. The head script in
+     Layout.astro sets .marks-ready only where motion is welcome; without it
+     everything is simply there, drawn. */
+  .how {
+    --slot: 700ms;
   }
-
-  /* Wide screens tall enough to hold the whole section: pin it and play the
-     four steps in order, one after the other, once it is pinned. */
-  @supports (view-timeline-name: --how) {
-    @media (min-width: 961px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
-      .track {
-        height: 340vh;
-        view-timeline: --how block;
-        view-timeline-inset: 0;
-      }
-      .stage {
-        position: sticky;
-        top: 0;
-        display: flex;
-        min-height: 100vh;
-        flex-direction: column;
-        justify-content: center;
-        padding-block: 88px 32px;
-      }
-      /* The sketches shrink on short windows so the steps' text stays on
-         screen (about 500px go to the title, the text and the margins). */
-      .doodle {
-        width: min(100%, calc((100vh - 500px) * 220 / 170));
-      }
-      /* Longhands only, see above. */
-      .line-pen {
-        animation-name: draw;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: --how;
-        animation-range: contain 4% contain 88%;
-      }
-      .step {
-        animation-name: wake;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: --how;
-      }
-      .step .num {
-        animation-name: reach;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: --how;
-      }
-      .step .doodle .stroke {
-        animation-name: draw;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: --how;
-      }
-      .step .doodle .hatch,
-      .step .doodle .dot {
-        animation-name: appear;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: --how;
-      }
-      /* contain 0% is the moment the section pins. Each step gets 22% of
-         the pinned scroll, after a short pause; the last 12% hold the
-         finished section before it scrolls on. */
-      .step:nth-child(1),
-      .step:nth-child(1) .num {
-        animation-range: contain 4% contain 9%;
-      }
-      .step:nth-child(1) .doodle .stroke {
-        animation-range: contain 4% contain 19%;
-      }
-      .step:nth-child(1) .doodle :is(.hatch, .dot) {
-        animation-range: contain 15% contain 21%;
-      }
-      .step:nth-child(2),
-      .step:nth-child(2) .num {
-        animation-range: contain 26% contain 31%;
-      }
-      .step:nth-child(2) .doodle .stroke {
-        animation-range: contain 26% contain 41%;
-      }
-      .step:nth-child(2) .doodle :is(.hatch, .dot) {
-        animation-range: contain 37% contain 43%;
-      }
-      .step:nth-child(3),
-      .step:nth-child(3) .num {
-        animation-range: contain 48% contain 53%;
-      }
-      .step:nth-child(3) .doodle .stroke {
-        animation-range: contain 48% contain 63%;
-      }
-      .step:nth-child(3) .doodle :is(.hatch, .dot) {
-        animation-range: contain 59% contain 65%;
-      }
-      .step:nth-child(4),
-      .step:nth-child(4) .num {
-        animation-range: contain 70% contain 75%;
-      }
-      .step:nth-child(4) .doodle .stroke {
-        animation-range: contain 70% contain 85%;
-      }
-      .step:nth-child(4) .doodle :is(.hatch, .dot) {
-        animation-range: contain 81% contain 87%;
-      }
-    }
+  .step {
+    --start: calc(150ms + var(--i) * var(--slot));
+  }
+  :global(.marks-ready) .line-pen,
+  :global(.marks-ready) .doodle .stroke {
+    stroke-dasharray: 1;
+  }
+  :global(.marks-ready) .how:not(.is-drawn) .line-pen,
+  :global(.marks-ready) .how:not(.is-drawn) .doodle .stroke {
+    stroke-dashoffset: 1;
+  }
+  :global(.marks-ready) .how:not(.is-drawn) .doodle .hatch,
+  :global(.marks-ready) .how:not(.is-drawn) .doodle .dot {
+    opacity: 0;
+  }
+  :global(.marks-ready) .how:not(.is-drawn) .step {
+    opacity: 0.3;
+  }
+  :global(.marks-ready) .how:not(.is-drawn) .num {
+    color: var(--muted);
+  }
+  .how.is-drawn .line-pen {
+    animation: draw calc(4 * var(--slot)) 150ms linear backwards;
+  }
+  .how.is-drawn .step,
+  .how.is-drawn .num {
+    animation: wake 350ms var(--start) ease-out backwards;
+  }
+  .how.is-drawn .num {
+    animation-name: reach;
+  }
+  .how.is-drawn .doodle .stroke {
+    animation: draw 900ms var(--start) cubic-bezier(0.5, 0, 0.3, 1) backwards;
+  }
+  .how.is-drawn .doodle .hatch,
+  .how.is-drawn .doodle .dot {
+    animation: appear 400ms calc(var(--start) + 600ms) ease-out backwards;
   }
 
   @keyframes draw {
@@ -494,3 +390,22 @@ const line = draw(
     }
   }
 </style>
+
+<script>
+  // Play the section once its steps are well in view (see the styles above).
+  if (document.documentElement.classList.contains("marks-ready")) {
+    const steps = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          entry.target.closest(".how")?.classList.add("is-drawn")
+          steps.unobserve(entry.target)
+        }
+      },
+      { rootMargin: "0px 0px -30% 0px" }
+    )
+    document
+      .querySelectorAll(".how .steps")
+      .forEach((list) => steps.observe(list))
+  }
+</script>
