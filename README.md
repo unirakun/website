@@ -36,6 +36,21 @@ Pushing to `master` builds the site and publishes it to GitHub Pages (`.github/w
 | `scripts/cv-pdf.mjs`                 | Prints each résumé to `dist/cv/<id>-<lang>.pdf` after the build (needs `pnpm exec playwright install chromium` once)  |
 | `scripts/og-image.mjs`               | Rebuilds `public/og.png`, the image shown when the site is shared                                                     |
 | `scripts/favicon.mjs`                | Rebuilds the favicons (an SVG that follows light and dark mode, PNG fallbacks) from the header raccoon, after a build |
+| `public/brand/`                      | The logos, served at `unirakun.fr/brand/…` (see below)                                                                |
+| `scripts/brand.mjs`                  | Rebuilds `public/brand/` from the favicon and the hero wordmark, after a build and `scripts/favicon.mjs`              |
+
+**🦝 Logos**
+
+Public URLs, to use anywhere (Google Workspace, email signatures, slides…). The PNG and WebP have transparent backgrounds, except the avatar.
+
+| File                                                                                       | Content                                                              |
+| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| [`raccoon.svg`](https://unirakun.fr/brand/raccoon.svg) · `.png` · `.webp`                  | The raccoon head, in ink (1024 px wide)                              |
+| [`raccoon-white.svg`](https://unirakun.fr/brand/raccoon-white.svg) · `.png` · `.webp`      | The raccoon head, in white for dark backgrounds                      |
+| [`raccoon-avatar.png`](https://unirakun.fr/brand/raccoon-avatar.png) · `.webp`             | The head on a paper square (1024 px), for profile pictures           |
+| [`unirakun.svg`](https://unirakun.fr/brand/unirakun.svg) · `.png` · `.webp`                | The "uni rakun" wordmark with its raccoon, in ink (1200 px wide)     |
+| [`unirakun-white.svg`](https://unirakun.fr/brand/unirakun-white.svg) · `.png` · `.webp`    | The wordmark, in white for dark backgrounds                          |
+| [`unirakun-google-workspace.png`](https://unirakun.fr/brand/unirakun-google-workspace.png) | The wordmark at Google Workspace's logo limits (PNG, 320×132, 30 kB) |
 
 # About uni rakun ![unirakun](https://avatars3.githubusercontent.com/u/26111459?s=50&v=4)
 
